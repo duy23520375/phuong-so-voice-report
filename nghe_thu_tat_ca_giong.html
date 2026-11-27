@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Báo cáo Nghe thử &amp; Lựa chọn Giọng đọc AI (TTS) · Kiosk Phường Số</title>
+  <style>
+    :root {
+      --bg: #F5F7FA;
+      --surface: #FFFFFF;
+      --surface-alt: #EEF2F7;
+      --navy: #0F2B46;
+      --accent: #0B5CAD;
+      --accent-soft: #EBF4FF;
+      --ink: #182230;
+      --muted: #475467;
+      --border: #D0D7DE;
+      --rec-bg: #DCFCE7;
+      --rec-ink: #166534;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 28px 16px 56px;
+    }
+    .report-head {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .head-banner {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 22px 24px 20px;
+    }
+    .head-banner h1 {
+      margin: 0 0 6px;
+      font-size: 23px;
+      line-height: 1.25;
+      font-weight: 700;
+      text-wrap: balance;
+    }
+    .head-banner p {
+      margin: 0;
+      color: #D7E3F0;
+      font-size: 14px;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+      border-top: 1px solid var(--border);
+    }
+    .meta-item {
+      padding: 12px 24px;
+      border-bottom: 1px solid #EAEEF3;
+      border-right: 1px solid #EAEEF3;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: baseline;
+    }
+    .meta-item:nth-child(2n) { border-right: 0; }
+    .meta-item:nth-last-child(-n+2) { border-bottom: 0; }
+    .meta-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 112px;
+    }
+    .meta-val {
+      font-size: 14px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--navy);
+      padding-bottom: 10px;
+      border-bottom: 1px solid #E5EAF0;
+    }
+    .table-wrap { overflow-x: auto; }
+    table.summary {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    table.summary th, table.summary td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.summary thead th {
+      background: var(--surface-alt);
+      color: var(--navy);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    table.summary tbody tr.row-rec td {
+      background: #F6FBF8;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 4px 0 18px;
+    }
+    .filter-btn {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .filter-btn:focus-visible, .btn-copy:focus-visible, .btn-dl:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .filter-btn.is-active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+    .voice-group {
+      margin-top: 20px;
+    }
+    .voice-group:first-of-type { margin-top: 4px; }
+    .voice-group.is-hidden { display: none; }
+    .group-head {
+      margin-bottom: 10px;
+    }
+    .group-head h3 {
+      margin: 0 0 2px;
+      font-size: 16px;
+      color: var(--navy);
+    }
+    .group-head p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .voice-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .voice-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--surface);
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .voice-card.is-hidden { display: none; }
+    .voice-card.is-playing {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .voice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .voice-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .voice-title-row h3 {
+      margin: 0;
+      font-size: 15.5px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .code-pill {
+      display: inline-block;
+      background: var(--surface-alt);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .badge-rec {
+      display: inline-block;
+      background: var(--rec-bg);
+      color: var(--rec-ink);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .voice-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .btn-copy, .btn-dl {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+    .btn-copy:hover, .btn-dl:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .btn-copy.is-copied {
+      background: var(--rec-bg);
+      border-color: var(--rec-ink);
+      color: var(--rec-ink);
+    }
+    .voice-meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 6px 0 4px;
+      font-weight: 500;
+    }
+    .voice-note {
+      margin: 0 0 10px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    audio {
+      width: 100%;
+      height: 40px;
+      display: block;
+    }
+    .script-prose {
+      max-width: 72ch;
+      line-height: 1.72;
+      color: var(--ink);
+      font-size: 15px;
+      margin: 0;
+    }
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    @media (max-width: 700px) {
+      .wrap { padding: 14px 12px 36px; }
+      .head-banner { padding: 18px 16px; }
+      .head-banner h1 { font-size: 19px; }
+      .meta-grid { grid-template-columns: 1fr; }
+      .meta-item { border-right: 0; padding: 10px 16px; }
+      .meta-item:nth-last-child(-n+2) { border-bottom: 1px solid #EAEEF3; }
+      .meta-item:last-child { border-bottom: 0; }
+      .section { padding: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .filter-btn, .voice-card, .btn-copy, .btn-dl { transition: none; }
+    }
+    @media print {
+      body { background: #FFFFFF; }
+      .filter-bar, .voice-actions, audio { display: none; }
+      .section, .report-head { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="report-head">
+      <div class="head-banner">
+        <h1>Báo cáo Nghe thử &amp; Lựa chọn Giọng đọc AI (TTS)</h1>
+        <p>Hệ thống Kiosk Dịch vụ công Phường Số · Bản đối chiếu thực tế trên kịch bản chuẩn</p>
+      </div>
+      <div class="meta-grid">
+        <div class="meta-item"><span class="meta-lbl">Đơn vị chuẩn bị</span><span class="meta-val">Team AI · CloudGO</span></div>
+        <div class="meta-item"><span class="meta-lbl">Ngày báo cáo</span><span class="meta-val">27/11/2026</span></div>
+        <div class="meta-item"><span class="meta-lbl">Thủ tục mẫu</span><span class="meta-val">2.000815 · Chứng thực bản sao từ bản chính giấy tờ, văn bản (STT 33)</span></div>
+        <div class="meta-item"><span class="meta-lbl">Quy mô mẫu thử</span><span class="meta-val">12 phương án giọng đọc · Kịch bản 264 từ</span></div>
+      </div>
+    </header>
+
+    <section class="section">
+      <h2 class="section-title">1. Tổng hợp &amp; Đề xuất nhanh</h2>
+      <div class="table-wrap">
+        <table class="summary">
+          <thead>
+            <tr>
+              <th>Nhóm phương án</th>
+              <th>Mã giọng</th>
+              <th>Độ chuẩn tiếng Việt &amp; số</th>
+              <th>Khuyến nghị sử dụng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-rec">
+              <td><strong>Nhóm A · Microsoft Neural Thuần Việt</strong></td>
+              <td>#01, #02 (Nữ)<br>#03, #04 (Nam)</td>
+              <td>Chuẩn cao nhất về dấu thanh, thuật ngữ hành chính và đọc số tiền (2.000 đồng, 200.000 đồng).</td>
+              <td><strong>Đề xuất ưu tiên cho Kiosk</strong> (đặc biệt bản chậm 0.92x: #02 Hoài My hoặc #04 Nam Minh).</td>
+            </tr>
+            <tr>
+              <td><strong>Nhóm B · Google TTS Tiêu chuẩn</strong></td>
+              <td>#05, #06 (Nữ)</td>
+              <td>Phát âm rõ ràng, dễ hiểu nhưng nhịp đọc đều và ít nhấn nhá.</td>
+              <td>Dùng làm mốc đối chiếu cơ sở.</td>
+            </tr>
+            <tr>
+              <td><strong>Nhóm C · Azure Đa ngôn ngữ Thế hệ mới</strong></td>
+              <td>#07 đến #12</td>
+              <td>Màu giọng đa dạng, âm sắc hiện đại và tự nhiên.</td>
+              <td>Tham khảo chọn màu giọng ấm hoặc trẻ trung nếu cần đổi tông.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">2. Nghe thử &amp; So sánh 12 Phương án Giọng đọc</h2>
+      <div class="filter-bar" role="group" aria-label="Lọc danh sách giọng đọc">
+        <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">Tất cả (12)</button>
+        <button type="button" class="filter-btn" data-filter="rec" aria-pressed="false">Khuyên dùng (4)</button>
+        <button type="button" class="filter-btn" data-filter="female" aria-pressed="false">Giọng Nữ (7)</button>
+        <button type="button" class="filter-btn" data-filter="male" aria-pressed="false">Giọng Nam (5)</button>
+      </div>
+      
+        <section class="voice-group" data-group="group-a">
+          <div class="group-head">
+            <h3>Nhóm A · Microsoft Neural Thuần Việt (Đề xuất ưu tiên)</h3>
+            <p>Giọng đọc tiếng Việt chuyên biệt, phát âm chuẩn xác con số hành chính và thuật ngữ pháp lý.</p>
+          </div>
+          <div class="voice-list">
+            
+            <article class="voice-card" data-gender="female" data-recommended="true">
+              <div class="voice-top">
+                <div class="voice-title-row">
+                  <span class="code-pill">#01</span>
+                  <h3>Hoài My · Nữ thuần Việt (Tốc độ chuẩn 1.0x)</h3>
+                  <span class="badge-rec">Khuyên dùng Kiosk</span>
+                </div>
+                <div class="voice-actions">
+                  <button type="button" class="btn-copy" data-copy="#01 Hoài My · Nữ thuần Việt (Tốc độ chuẩn 1.0x)" data-code="#01">Sao chép mã chọn</button>
+                  <a class="btn-dl" href="./01_Edge_HoaiMy_Nu_1.0x.m4a" download="01_Edge_HoaiMy_Nu_1.0x.m4a">Tải audio</a>
+                </div>
+              </div>
+              <div class="voice-meta">Nữ · Tốc độ 1.0x · Thời lượng 01:22 (82.2 giây)</div>
+              <p class="voice-note">Giọng sáng, tròn vành rõ chữ, ngắt nghỉ tự nhiên. Phù hợp làm giọng mặc định cho video hướng dẫn nhanh.</p>
+              <audio controls preload="metadata" src="./01_Edge_HoaiMy_Nu_1.0x.m4a"></audio>
+            </article>
+            <article class="voice-card" data-gender="female" data-recommended="true">
+              <div class="voice-top">
+                <div class="voice-title-row">
+                  <span class="code-pill">#02</span>
+                  <h3>Hoài My · Nữ thuần Việt (Tốc độ chậm 0.92x)</h3>
+                  <span class="badge-rec">Khuyên dùng Kiosk</span>
+                </div>
+                <div class="voice-actions">
+                  <button type="button" class="btn-copy" data-copy="#02 Hoài My · Nữ thuần Việt (Tốc độ chậm 0.92x)" data-code="#02">Sao chép mã chọn</button>
+                  <a class="btn-dl" href="./02_Edge_HoaiMy_Nu_Cham_0.92x.m4a" download="02_Edge_HoaiMy_Nu_Cham_0.92x.m4a">Tải audio</a>
+                </div>
+              </div>
+              <div class="voice-meta">Nữ · Tốc độ 0.92x · Thời lượng 01:29 (89.3 giây)</div>
+              <p class="voice-note">Nhịp đọc chậm rãi, giữ nguyên độ ấm tự nhiên. Tối ưu cho cô chú lớn tuổi nghe trực tiếp tại Kiosk.</p>
+              <audio controls preload="metadata" src="./02_Edge_HoaiMy_Nu_Cham_0.92x.m4a"></audio>
+            </article>
+            <article class="voice-card" data-gender="male" data-recommended="true">
+              <div class="voice-top">
+                <div class="voice-title-row">
+                  <span class="code-pill">#03</span>
+                  <h3>Nam Minh · Nam thuần Việt (Tốc độ chuẩn 1.0x)</h3>
+                  <span class="badge-rec">Khuyên dùng Kiosk</span>
+                </div>
+                <div class="voice-actions">
+                  <button type="button" class="btn-copy" data-copy="#03 Nam Minh · Nam thuần Việt (Tốc độ chuẩn 1.0x)" data-code="#03">Sao chép mã chọn</button>
+                  <a class="btn-dl" href="./03_Edge_NamMinh_Nam_1.0x.m4a" download="03_Edge_NamMinh_Nam_1.0x.m4a">Tải audio</a>
+                </div>
+              </div>
+              <div class="voice-meta">Nam · Tốc độ 1.0x · Thời lượng 01:24 (84.3 giây)</div>
+              <p class="voice-note">Giọng nam trầm ấm, đĩnh đạc, tạo cảm giác tin cậy cho hướng dẫn hành chính công.</p>
+              <audio controls preload="metadata" src="./03_Edge_NamMinh_Nam_1.0x.m4a"></audio>
+            </article>
+            <article class="voice-card" data-gender="male" data-recommended="true">
+              <div class="voice-top">
+                <div class="voice-title-row">
+                  <span class="code-pill">#04</span>
+                  <h3>Nam Minh · Nam thuần Việt (Tốc độ chậm 0.92x)</h3>
+                  <span class="badge-rec">Khuyên dùng Kiosk</span>
+                </div>
+                <div class="voice-actions">
+                  <button type="button" class="btn-copy" data-copy="#04 Nam Minh · Nam thuần Việt (Tốc độ chậm 0.92x)" data-code="#04">Sao chép mã chọn</button>
+                  <a class="btn-dl" href="./04_Edge_NamMinh_Nam_Cham_0.92x.m4a" download="04_Edge_NamMinh_Nam_Cham_0.92x.m4a">Tải audio</a>
+                </div>
+              </div>
+              <div class="voice-meta">Nam · Tốc độ 0.92x · Thời lượng 01:32 (91.6 giây)</div>
+              <p class="voice-note">Giọng nam chậm rãi, dễ theo dõi từng danh mục giấy tờ và lệ phí.</p>
+              <audio controls preload="metadata" src="./04_Edge_NamMinh_Nam_Cham_0.92x.m4a"></audio>
+            </article>
+          </div>
+        </section>
+        <section class="voice-group" data-group="group-b">
+          <div class="group-head">
+            <h3>Nhóm B · Google TTS Tiêu chuẩn (Đối chiếu cơ sở)</h3>
+            <p>Giọng Nữ phổ thông quen thuộc trên nền tảng Google, dùng làm mốc đối chiếu về tốc độ và ngữ điệu.</p>
+          </div>
+          <div class="voice-list">
+            
+            <article class="voice-card" data-gender="female" data-recommended="false">
+              <div class="voice-top">
+                <div class="voice-title-row">
+                  <span class="code-pill">#05</span>
+                  <h3>Google TTS · Nữ tiêu chuẩn (Tốc độ 1.0x)</h3>
+                  
+                </div>
+                <div class="voice-actions">
+                  <button type="button" class="btn-copy" data-copy="#05 Google TTS · Nữ tiêu chuẩn (Tốc độ 1.0x)" data-code="#05">Sao chép mã chọn</button>
+                  <a class="btn-dl" href="./05_Google_TTS_Nu_1.0x.m4a" download="05_Google_TTS_Nu_1.0x.m4a">Tải audio</a>
+                </div>
+              </div>
+              <div class="voice-meta">Nữ · Tốc độ 1.0x · Thời lượng 01:38 (98.3 giây)</div>
+              <p class="voice-note">Phát âm rõ ràng các con số, nhịp đọc đều nhưng ít ngữ điệu nhấn nhá hơn Nhóm A.</p>
+              <audio controls preload="metadata" src="./05_Google_TTS_Nu_1.0x.m4a"></audio>
+            </article>
+            <article class="voice-card" data-gender="female" data-recommended="false">
+              <div class="voice-top">
+                <div class="voice-title-row">
+                  <span class="code-pill">#06</span>
+                  <h3>Google TTS · Nữ tiêu chuẩn (Tốc độ chậm 0.92x)</h3>
+                  
+                </div>
+                <div class="voice-actions">
+                  <button type="button" class="btn-copy" data-copy="#06 Google TTS · Nữ tiêu chuẩn (Tốc độ chậm 0.92x)" data-code="#06">Sao chép mã chọn</button>
+                  <a class="btn-dl" href="./06_Google_TTS_Nu_Cham_0.92x.m4a" download="06_Google_TTS_Nu_Cham_0.92x.m4a">Tải audio</a>
+                </div>
+              </div>
+              <div class="voice-meta">Nữ · Tốc độ 0.92x · Thời lượng 01:47 (106.8 giây)</div>
+              <p class="voice-note">Giảm nhịp nhẹ so với bản gốc, phù hợp đối chiếu tốc độ đọc.</p>
+              <audio controls preload="metadata" src="./06_Google_TTS_Nu_Cham_0.92x.m4a"></audio>
+            </article>
+          </div>
+        </section>
+        <section class="voice-group" data-group="group-c">
+          <div class="group-head">
+            <h3>Nhóm C · Azure Đa ngôn ngữ Thế hệ mới (Tham khảo màu giọng)</h3>
+            <p>Các giọng đa ngôn ngữ hiện đại để tham khảo thêm sắc thái giọng ấm, trẻ trung hoặc trầm.</p>
+          </div>
+          <div class="voice-list">
+            
+            <article class="voice-card" data-gender="female" data-recommended="false">
+              <div class="voice-top">
+                <div class="voice-title-row">
+                  <span class="code-pill">#07</span>
+                  <h3>Ava Multilingual · Nữ (Giọng ấm áp, hiện đại)</h3>
+                  
+                </div>
+                <div class="voice-actions">
+                  <button type="button" class="btn-copy" data-copy="#07 Ava Multilingual · Nữ (Giọng ấm áp, hiện đại)" data-code="#07">Sao chép mã chọn</button>
+                  <a class="btn-dl" href="./07_AzureMulti_Ava_Nu_AmAp.m4a" download="07_AzureMulti_Ava_Nu_AmAp.m4a">Tải audio</a>
+                </div>
+              </div>
+              <div class="voice-meta">Nữ · Tốc độ 1.0x · Thời lượng 01:18 (78.0 giây)</div>
+              <p class="voice-note">Sắc thái thân thiện, tự nhiên kiểu trợ lý hiện đại.</p>
+              <audio controls preload="metadata" src="./07_AzureMulti_Ava_Nu_AmAp.m4a"></audio>
+            </article>
+            <article class="voice-card" data-gender="female" data-recommended="false">
+              <div class="voice-top">
+                <div class="voice-title-row">
+                  <span class="code-pill">#08</span>
+                  <h3>Emma Multilingual · Nữ (Giọng dịu dàng)</h3>
+                  
+                </div>
+                <div class="voice-actions">
+                  <button type="button" class="btn-copy" data-copy="#08 Emma Multilingual · Nữ (Giọng dịu dàng)" data-code="#08">Sao chép mã chọn</button>
+                  <a class="btn-dl" href="./08_AzureMulti_Emma_Nu_DiuDang.m4a" download="08_AzureMulti_Emma_Nu_DiuDang.m4a">Tải audio</a>
+                </div>
+              </div>
+              <div class="voice-meta">Nữ · Tốc độ 1.0x · Thời lượng 01:20 (80.3 giây)</div>
+              <p class="voice-note">Âm sắc mềm mại, truyền cảm, phù hợp ngữ cảnh tư vấn.</p>
+              <audio controls preload="metadata" src="./08_AzureMulti_Emma_Nu_DiuDang.m4a"></audio>
+            </article>
+            <article class="voice-card" data-gender="female" data-recommended="false">
+              <div class="voice-top">
+                <div class="voice-title-row">
+                  <span class="code-pill">#09</span>
+                  <h3>Vivienne Multilingual · Nữ (Giọng trầm ấm)</h3>
+                  
+                </div>
+                <div class="voice-actions">
+                  <button type="button" class="btn-copy" data-copy="#09 Vivienne Multilingual · Nữ (Giọng trầm ấm)" data-code="#09">Sao chép mã chọn</button>
+                  <a class="btn-dl" href="./09_AzureMulti_Vivienne_Nu_TramAm.m4a" download="09_AzureMulti_Vivienne_Nu_TramAm.m4a">Tải audio</a>
+                </div>
+              </div>
+              <div class="voice-meta">Nữ · Tốc độ 1.0x · Thời lượng 01:09 (69.4 giây)</div>
+              <p class="voice-note">Tông giọng nữ trầm chững chạc, tốc độ gọn.</p>
+              <audio controls preload="metadata" src="./09_AzureMulti_Vivienne_Nu_TramAm.m4a"></audio>
+            </article>
+            <article class="voice-card" data-gender="male" data-recommended="false">
+              <div class="voice-top">
+                <div class="voice-title-row">
+                  <span class="code-pill">#10</span>
+                  <h3>Hyunsu Multilingual · Nam (Tông Á Đông)</h3>
+                  
+                </div>
+                <div class="voice-actions">
+                  <button type="button" class="btn-copy" data-copy="#10 Hyunsu Multilingual · Nam (Tông Á Đông)" data-code="#10">Sao chép mã chọn</button>
+                  <a class="btn-dl" href="./10_AzureMulti_Hyunsu_Nam_ADong.m4a" download="10_AzureMulti_Hyunsu_Nam_ADong.m4a">Tải audio</a>
+                </div>
+              </div>
+              <div class="voice-meta">Nam · Tốc độ 1.0x · Thời lượng 01:22 (81.9 giây)</div>
+              <p class="voice-note">Âm sắc nam gần với ngữ âm Á Đông, nhịp đọc khá tự nhiên.</p>
+              <audio controls preload="metadata" src="./10_AzureMulti_Hyunsu_Nam_ADong.m4a"></audio>
+            </article>
+            <article class="voice-card" data-gender="male" data-recommended="false">
+              <div class="voice-top">
+                <div class="voice-title-row">
+                  <span class="code-pill">#11</span>
+                  <h3>Brian Multilingual · Nam (Giọng sáng, trẻ)</h3>
+                  
+                </div>
+                <div class="voice-actions">
+                  <button type="button" class="btn-copy" data-copy="#11 Brian Multilingual · Nam (Giọng sáng, trẻ)" data-code="#11">Sao chép mã chọn</button>
+                  <a class="btn-dl" href="./11_AzureMulti_Brian_Nam_Sang.m4a" download="11_AzureMulti_Brian_Nam_Sang.m4a">Tải audio</a>
+                </div>
+              </div>
+              <div class="voice-meta">Nam · Tốc độ 1.0x · Thời lượng 01:24 (84.2 giây)</div>
+              <p class="voice-note">Giọng nam rõ chữ, năng động.</p>
+              <audio controls preload="metadata" src="./11_AzureMulti_Brian_Nam_Sang.m4a"></audio>
+            </article>
+            <article class="voice-card" data-gender="male" data-recommended="false">
+              <div class="voice-top">
+                <div class="voice-title-row">
+                  <span class="code-pill">#12</span>
+                  <h3>Remy Multilingual · Nam (Giọng điềm đạm)</h3>
+                  
+                </div>
+                <div class="voice-actions">
+                  <button type="button" class="btn-copy" data-copy="#12 Remy Multilingual · Nam (Giọng điềm đạm)" data-code="#12">Sao chép mã chọn</button>
+                  <a class="btn-dl" href="./12_AzureMulti_Remy_Nam_DiemDam.m4a" download="12_AzureMulti_Remy_Nam_DiemDam.m4a">Tải audio</a>
+                </div>
+              </div>
+              <div class="voice-meta">Nam · Tốc độ 1.0x · Thời lượng 01:16 (76.2 giây)</div>
+              <p class="voice-note">Nhịp đọc vừa phải, ổn định.</p>
+              <audio controls preload="metadata" src="./12_AzureMulti_Remy_Nam_DiemDam.m4a"></audio>
+            </article>
+          </div>
+        </section>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title">3. Toàn văn Kịch bản Đối chiếu (264 từ · Mã 2.000815)</h2>
+      <p class="script-prose">Xin chào ông bà. Sau đây là hướng dẫn trước khi nộp thủ tục chứng thực bản sao từ bản chính giấy tờ, văn bản. Ông bà mang theo bản chính cần chứng thực. Kèm bản sao đủ các trang có ghi thông tin của bản chính. Nếu chỉ mang bản chính, nơi tiếp nhận sẽ chụp giúp khi có phương tiện chụp. Lưu ý, bản chính không được chứng thực trong các trường hợp như sau. Một: bị tẩy xóa, sửa chữa, thêm bớt nội dung không hợp lệ. Hai: hư hỏng, cũ nát, không xác định được nội dung. Ba: có dấu mật hoặc ghi không được sao chụp. Bốn: giấy cá nhân tự lập, không có xác nhận và dấu của cơ quan, tổ chức có thẩm quyền. Năm: giấy nước ngoài cấp, công chứng, chứng nhận mà chưa hợp pháp hóa lãnh sự. Riêng hộ chiếu, thẻ căn cước, thẻ thường trú, thẻ cư trú, giấy phép lái xe, bằng tốt nghiệp, chứng chỉ và bảng điểm kèm theo thì không cần hợp pháp hóa lãnh sự. Ông bà nộp hồ sơ trực tiếp và nhận kết quả tại nơi nộp hồ sơ. Lệ phí tại Ủy ban nhân dân cấp xã hoặc tổ chức hành nghề công chứng như sau. Hai trang đầu: 2.000 đồng mỗi trang. Từ trang thứ ba: 1.000 đồng mỗi trang. Mỗi bản thu tối đa 200.000 đồng. Mời ông bà bấm nút Bắt đầu nộp hồ sơ ở góc dưới bên phải, hoặc bấm Trợ lý AI nếu cần hỏi thêm thông tin nhé.</p>
+    </section>
+
+    <div class="footer-note">Tài liệu phục vụ đánh giá chọn giọng đọc AI cho 37 video hướng dẫn Kiosk Phường Số · CloudGO</div>
+  </main>
+
+  <script>
+    (function () {
+      var audios = Array.prototype.slice.call(document.querySelectorAll('audio'));
+      audios.forEach(function (aud) {
+        aud.addEventListener('play', function () {
+          audios.forEach(function (other) {
+            if (other !== aud && !other.paused) {
+              other.pause();
+            }
+          });
+          document.querySelectorAll('.voice-card').forEach(function (c) {
+            c.classList.remove('is-playing');
+          });
+          var card = aud.closest('.voice-card');
+          if (card) card.classList.add('is-playing');
+        });
+        aud.addEventListener('ended', function () {
+          var card = aud.closest('.voice-card');
+          if (card) card.classList.remove('is-playing');
+        });
+      });
+
+      var filterBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.voice-card'));
+      var groups = Array.prototype.slice.call(document.querySelectorAll('.voice-group'));
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-filter');
+          filterBtns.forEach(function (b) {
+            var active = b === btn;
+            b.classList.toggle('is-active', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          cards.forEach(function (c) {
+            var g = c.getAttribute('data-gender');
+            var r = c.getAttribute('data-recommended') === 'true';
+            var show = mode === 'all' || (mode === 'rec' && r) || (mode === g);
+            c.classList.toggle('is-hidden', !show);
+          });
+          groups.forEach(function (grp) {
+            var visibleCount = grp.querySelectorAll('.voice-card:not(.is-hidden)').length;
+            grp.classList.toggle('is-hidden', visibleCount === 0);
+          });
+        });
+      });
+
+      document.querySelectorAll('.btn-copy').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var text = btn.getAttribute('data-copy');
+          var code = btn.getAttribute('data-code');
+          function markDone() {
+            var orig = 'Sao chép mã chọn';
+            btn.textContent = 'Đã chép ' + code;
+            btn.classList.add('is-copied');
+            setTimeout(function () {
+              btn.textContent = orig;
+              btn.classList.remove('is-copied');
+            }, 1800);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markDone).catch(markDone);
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            markDone();
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
